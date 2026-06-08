@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calculador de Distâncias de Escolas</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="search-panel" aria-label="Pesquisa de escolas">
+        <div class="data-actions" aria-label="Importar e exportar dados">
+          <button id="exportData" type="button" class="icon-button" aria-label="Exportar dados" title="Exportar dados">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v12"></path>
+              <path d="M7 9l5-5 5 5"></path>
+              <path d="M5 16v3h14v-3"></path>
+            </svg>
+          </button>
+          <label class="icon-button import-button" aria-label="Importar todos os dados" title="Importar todos os dados">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v12"></path>
+              <path d="M7 11l5 5 5-5"></path>
+              <path d="M5 19h14"></path>
+            </svg>
+            <input id="importData" type="file" accept="application/json,.json">
+          </label>
+        </div>
+
+        <div class="title-group">
+          <div class="version-line">
+            <span>Versão 1</span>
+            <span>Nuno Leal</span>
+          </div>
+          <h1>Calculador de distâncias</h1>
+        </div>
+
+        <div class="control-grid">
+          <label class="field field-main">
+            <span>Escola de origem</span>
+            <span class="autocomplete">
+              <input id="schoolSearch" type="search" autocomplete="off" placeholder="Escreve o código ou o nome da escola">
+              <span id="schoolSuggestions" class="suggestions" role="listbox" aria-label="Sugestões de escolas"></span>
+            </span>
+          </label>
+
+          <label class="field">
+            <span>Resultados</span>
+            <select id="limitSelect">
+              <option value="10">10 escolas</option>
+              <option value="25" selected>25 escolas</option>
+              <option value="50">50 escolas</option>
+              <option value="100">100 escolas</option>
+              <option value="custom">Personalizado</option>
+              <option value="all">Todas</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Novo QZP</span>
+            <select id="qzpFilter">
+              <option value="">Todos</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Concelho</span>
+            <select id="municipalityFilter">
+              <option value="">Todos</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="toggles" aria-label="Filtros rápidos">
+          <label><input id="sameQzpOnly" type="checkbox"> Só mesmo novo QZP</label>
+          <label><input id="teipOnly" type="checkbox"> Só TEIP/Autonomia</label>
+        </div>
+      </section>
+
+      <section class="summary-bar" aria-live="polite">
+        <div>
+          <span class="summary-label">Origem</span>
+          <strong id="originName">Escolhe uma escola</strong>
+        </div>
+        <div>
+          <span class="summary-label">Código</span>
+          <strong id="originCode">-</strong>
+        </div>
+        <div>
+          <span class="summary-label">Novo QZP</span>
+          <strong id="originQzp">-</strong>
+        </div>
+        <div>
+          <span class="summary-label">Concelho</span>
+          <strong id="originMunicipality">-</strong>
+        </div>
+      </section>
+
+      <section class="add-section" aria-label="Adicionar escola">
+        <details>
+          <summary>Adicionar escola</summary>
+          <div class="add-content">
+            <div class="info-panel">
+              <h2>Informação guardada por escola</h2>
+              <p>Código, nome da escola, código do concelho, concelho, novo QZP, TEIP/Autonomia, latitude e longitude.</p>
+              <p class="coordinate-format">Formato das coordenadas: graus decimais. Exemplo: latitude <strong>41.5465</strong>, longitude <strong>-8.4180</strong>.</p>
+            </div>
+
+            <form id="addSchoolForm" class="add-form">
+              <label class="field">
+                <span>Código da escola</span>
+                <input id="newCode" type="text" inputmode="numeric" required placeholder="806370">
+              </label>
+
+              <label class="field field-wide">
+                <span>Nome da escola</span>
+                <input id="newName" type="text" required placeholder="Conservatório de Música de Loulé - Francisco Rosado">
+              </label>
+
+              <label class="field">
+                <span>Código concelho</span>
+                <input id="newMunicipalityCode" type="text" inputmode="numeric" placeholder="0810">
+              </label>
+
+              <label class="field">
+                <span>Concelho</span>
+                <select id="newMunicipality" required>
+                  <option value="">Escolher</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Novo QZP</span>
+                <select id="newQzp" required>
+                  <option value="">Escolher</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>TEIP/Autonomia</span>
+                <select id="newTeip">
+                  <option value="">Sem indicação</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Latitude</span>
+                <input id="newLat" type="text" inputmode="decimal" required placeholder="37.1379">
+              </label>
+
+              <label class="field">
+                <span>Longitude</span>
+                <input id="newLon" type="text" inputmode="decimal" required placeholder="-8.0202">
+              </label>
+
+              <div class="form-actions">
+                <button type="submit">Adicionar</button>
+                <button id="clearAddedSchools" type="button" class="button-secondary">Limpar adicionadas</button>
+              </div>
+
+              <p id="addSchoolMessage" class="form-message" aria-live="polite"></p>
+            </form>
+          </div>
+        </details>
+      </section>
+
+      <section class="list-section" aria-label="Lista de escolas">
+        <details>
+          <summary>Lista de escolas</summary>
+          <div class="list-toolbar">
+            <label class="field">
+              <span>Pesquisar na lista</span>
+              <input id="schoolListSearch" type="search" autocomplete="off" placeholder="Código, escola ou concelho">
+            </label>
+            <p id="schoolListCount" class="list-count">0 escolas</p>
+          </div>
+          <div class="table-wrap">
+            <table class="all-schools-table">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Escola</th>
+                  <th>Concelho</th>
+                  <th>Cód. concelho</th>
+                  <th>Novo QZP</th>
+                  <th>TEIP</th>
+                  <th>Latitude</th>
+                  <th>Longitude</th>
+                  <th>Origem</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="schoolListBody">
+                <tr>
+                  <td colspan="10" class="empty-state">A lista de escolas aparece aqui.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section class="results-section">
+        <div class="results-head">
+          <h2>Escolas mais perto</h2>
+          <p id="resultCount">Sem escola selecionada</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Distância</th>
+                <th>Código</th>
+                <th>Escola</th>
+                <th>Concelho</th>
+                <th>Novo QZP</th>
+                <th>TEIP</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr>
+                <td colspan="7" class="empty-state">Começa por escrever o nome ou o código de uma escola.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="note">Distâncias aproximadas em linha reta, calculadas a partir das coordenadas do Excel original. Novos QZP atualizados a partir de rede-ae-2025.pdf.</p>
+      </section>
+    </main>
+
+    <div id="customLimitModal" class="modal-backdrop" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="customLimitTitle">
+        <h2 id="customLimitTitle">Número de escolas</h2>
+        <label class="field">
+          <span>Resultados a mostrar</span>
+          <input id="customLimit" type="number" inputmode="numeric" min="1" max="999" value="25">
+        </label>
+        <div class="modal-actions">
+          <button id="cancelCustomLimit" type="button" class="button-secondary">Cancelar</button>
+          <button id="confirmCustomLimit" type="button">Aplicar</button>
+        </div>
+      </section>
+    </div>
+
+    <script src="schools-data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
